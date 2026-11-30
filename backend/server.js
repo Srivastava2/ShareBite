@@ -1,4 +1,5 @@
 const path = require("path");
+const fs = require("fs");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 require("dotenv").config();
 const express = require("express");
@@ -38,27 +39,28 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-// Serve static frontend files from 'dist' folder in production
+// Serve static frontend files from 'dist' folder if built
 const distPath = path.join(__dirname, "../dist");
-app.use(express.static(distPath));
+if (fs.existsSync(distPath)) {
+    app.use(express.static(distPath));
+}
 
-// For all non-API GET requests, serve React's index.html
+// For all non-API GET requests, serve React's index.html if present, else show API status
 app.get("*", (req, res, next) => {
     if (req.path.startsWith("/api")) {
         return next();
     }
     const indexPath = path.join(distPath, "index.html");
-    res.sendFile(indexPath, (err) => {
-        if (err) {
-            // In case dist hasn't been built yet (e.g. dev mode)
-            res.json({
-                message: "ShareBite API is running. (Frontend build not found in ../dist)",
-                docs: {
-                    auth: "/api/auth",
-                    food: "/api/food",
-                    health: "/api/health"
-                }
-            });
+    if (fs.existsSync(indexPath)) {
+        return res.sendFile(indexPath);
+    }
+    res.json({
+        message: "ShareBite API backend is running successfully!",
+        health: "/api/health",
+        docs: {
+            auth: "/api/auth",
+            food: "/api/food",
+            messages: "/api/messages"
         }
     });
 });
