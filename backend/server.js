@@ -46,8 +46,8 @@ if (fs.existsSync(distPath)) {
 }
 
 // For all non-API GET requests, serve React's index.html if present, else show API status
-app.get("*", (req, res, next) => {
-    if (req.path.startsWith("/api")) {
+app.use((req, res, next) => {
+    if (req.path.startsWith("/api") || req.method !== "GET") {
         return next();
     }
     const indexPath = path.join(distPath, "index.html");
