@@ -38,18 +38,32 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-app.get("/", (req, res) => {
-    res.json({
-        message: "ShareBite backend is running!",
-        docs: {
-            auth: "/api/auth",
-            food: "/api/food",
-            health: "/api/health"
+// Serve static frontend files from 'dist' folder in production
+const distPath = path.join(__dirname, "../dist");
+app.use(express.static(distPath));
+
+// For all non-API GET requests, serve React's index.html
+app.get("*", (req, res, next) => {
+    if (req.path.startsWith("/api")) {
+        return next();
+    }
+    const indexPath = path.join(distPath, "index.html");
+    res.sendFile(indexPath, (err) => {
+        if (err) {
+            // In case dist hasn't been built yet (e.g. dev mode)
+            res.json({
+                message: "ShareBite API is running. (Frontend build not found in ../dist)",
+                docs: {
+                    auth: "/api/auth",
+                    food: "/api/food",
+                    health: "/api/health"
+                }
+            });
         }
     });
 });
 
-// Global 404 handler
+// Global 404 handler for API routes
 app.use((req, res) => {
     res.status(404).json({ message: `Route ${req.originalUrl} not found` });
 });

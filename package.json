@@ -8,6 +8,7 @@
     "server": "node backend/server.js",
     "client": "vite",
     "build": "vite build",
+    "start": "node backend/server.js",
     "lint": "eslint .",
     "preview": "vite preview",
     "postinstall": "npm install --prefix backend"
